@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ตะลุยนิราศนรินทร์ (Fixed Alignment)</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Niramit:wght@500;700&family=Sarabun:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="main-background"></div>
+
+    <audio id="sound-dice" src="dice.mp3" preload="auto"></audio>
+    <audio id="sound-step" src="step.mp3" preload="auto"></audio>
+    <audio id="sound-win" src="win.mp3" preload="auto"></audio>
+    <audio id="sound-correct" src="correct.mp3" preload="auto"></audio>
+    <audio id="sound-wrong" src="wrong.mp3" preload="auto"></audio>
+
+    <div class="game-container">
+        <header class="game-header">
+            <h1>นิราศ นรินทร์ คำโคลง</h1>
+        </header>
+
+        <div id="setup-screen" class="setup-area glass-panel">
+            <h2>📜 จำนวนผู้ร่วมเดินทาง</h2>
+            <div class="player-buttons">
+                <button class="select-btn" onclick="startGame(2)">👥 ๒ ท่าน</button>
+                <button class="select-btn" onclick="startGame(3)">👥 ๓ ท่าน</button>
+                <button class="select-btn" onclick="startGame(4)">👥 ๔ ท่าน</button>
+            </div>
+        </div>
+
+        <div id="game-interface" class="hidden">
+            <div class="board-layout">
+                
+                <div class="board-wrapper">
+                    <div class="board-frame">
+                        <div id="game-board">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="controls-panel">
+                    <div class="glass-panel info-box">
+                        <h3>ผู้เดินทาง</h3>
+                        <div id="player-list"></div>
+                    </div>
+                    
+                    <div class="glass-panel action-box">
+                        <p class="turn-label">เพลาของ: <span id="current-player-name">...</span></p>
+                        
+                        <div id="dice-container">
+                            <div id="dice">
+                                <div class="face front">๑</div><div class="face back">๖</div>
+                                <div class="face top">๕</div><div class="face bottom">๒</div>
+                                <div class="face left">๔</div><div class="face right">๓</div>
+                            </div>
+                        </div>
+                        
+                        <button id="roll-dice-btn" class="thai-btn">ทอยเต๋า</button>
+                    </div>
+
+                    <div id="game-message" class="message-box">รอสัญญาณ...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h3>📍 ตอบปัญหาสถานที่</h3>
+            </div>
+            <div class="modal-body">
+                <p id="quiz-question"></p>
+                <div class="quiz-options">
+                    <button id="answer-option-a"></button>
+                    <button id="answer-option-b"></button>
+                    <button id="answer-option-c"></button>
+                    <button id="answer-option-d"></button>
+                </div>
+                <div id="quiz-result" class="result-box hidden"></div>
+                <button id="continue-btn" class="thai-btn hidden">เดินทางต่อ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

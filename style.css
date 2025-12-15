@@ -1,0 +1,513 @@
+/* --- 1. การตั้งค่าพื้นฐานและฟอนต์ --- */
+:root {
+    --gold: #D4AF37;
+    --gold-light: #F4E4BC;
+    --red-thai: #800000; /* แดงชาด */
+    --wood: #5D4037;
+    --cream: #FFFDF5;
+    --shadow-soft: 0 10px 30px rgba(0,0,0,0.1);
+    --shadow-hard: 0 5px 15px rgba(0,0,0,0.2);
+    
+    /* สีผู้เล่น (อัญมณี) */
+    --p1-gem: #00BFFF; /* ไพลิน (ฟ้า) */
+    --p2-gem: #DC143C; /* ทับทิม (แดง) */
+    --p3-gem: #50C878; /* มรกต (เขียว) */
+    --p4-gem: #9932CC; /* โกเมน (ม่วง) */
+
+    /* 🚨 ค่าคงที่ขนาดช่องหลัก (สำหรับ Desktop) */
+    --cell-size: 80px; 
+    --board-width: 800px; /* 10 * 80px */
+    --board-height: 480px; /* 6 * 80px */
+}
+
+body {
+    font-family: 'Sarabun', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f3e5d0; /* สีเปลือกไข่ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #3e2723;
+    overflow-x: hidden;
+}
+
+/* พื้นหลังลายไทยประยุกต์ */
+.main-background {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+        radial-gradient(#D4AF37 1px, transparent 1px),
+        radial-gradient(#D4AF37 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    opacity: 0.15;
+    z-index: -1;
+}
+
+/* --- 2. Container หลัก --- */
+.game-container {
+    width: 95%;
+    max-width: 1400px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.game-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: 'Niramit', sans-serif;
+    color: var(--red-thai);
+    font-size: 3rem;
+    margin: 0;
+    text-shadow: 2px 2px 0 var(--gold-light);
+    letter-spacing: 1px;
+}
+
+/* --- 3. Glassmorphism Panels --- */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    box-shadow: var(--shadow-soft);
+    padding: 25px;
+}
+
+/* --- 4. Setup Screen --- */
+.setup-area {
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    border-top: 5px solid var(--gold);
+}
+
+.setup-area h2 {
+    color: var(--wood);
+    font-family: 'Niramit', sans-serif;
+}
+
+.player-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin: 30px 0;
+}
+
+.select-btn {
+    background: linear-gradient(135deg, var(--wood), #3E2723);
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.select-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(93, 64, 55, 0.4);
+    background: linear-gradient(135deg, #3E2723, var(--wood));
+}
+
+/* --- 5. Game Layout --- */
+.board-layout {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap; 
+}
+
+.board-frame {
+    padding: 15px;
+    background-color: var(--wood);
+    border-radius: 15px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    border: 2px solid var(--gold);
+    position: relative;
+    max-width: var(--board-width); 
+    width: 100%;
+}
+/* ลวดลายมุมกรอบ */
+.board-frame::after {
+    content: '';
+    position: absolute;
+    top: 5px; left: 5px; right: 5px; bottom: 5px;
+    border: 2px solid var(--gold-light);
+    border-radius: 10px;
+    pointer-events: none;
+}
+
+#game-board {
+    display: grid;
+    grid-template-columns: repeat(10, var(--cell-size)); 
+    grid-template-rows: repeat(6, var(--cell-size));
+    width: var(--board-width);
+    height: var(--board-height);
+    position: relative;
+    background-color: #FFF8DC; 
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* --- 6. Cell Design (กระเบื้องวัด) --- */
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    box-sizing: border-box;
+    border: 1px solid rgba(212, 175, 55, 0.3); 
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Niramit', sans-serif;
+}
+
+.cell:nth-child(even) { background-color: rgba(255,255,255,0.6); }
+.cell:nth-child(odd) { background-color: rgba(255, 248, 220, 0.4); }
+
+.start { background-color: var(--gold-light) !important; color: var(--wood); }
+.finish { background-color: var(--gold) !important; color: white; }
+
+/* ช่องปริศนา (Mystery Spot) */
+.mystery {
+    background-color: #E6E6FA !important; 
+    border: 2px dashed #9370DB;
+}
+.mystery::after {
+    content: '❓';
+    position: absolute;
+    top: 2px; right: 2px;
+    font-size: 1rem;
+    opacity: 0.6;
+}
+
+.cell-info {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: rgba(62, 39, 35, 0.15); 
+    z-index: 1;
+}
+
+.special-label {
+    position: absolute;
+    bottom: 5px;
+    font-size: 0.7rem;
+    color: var(--wood);
+    background: rgba(255,255,255,0.9);
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 5;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- 7. Paths (งู & บันได สไตล์ไทย) --- */
+.path {
+    position: absolute;
+    height: 10px; /* ความหนาของเส้น */
+    transform-origin: 0 50%;
+    z-index: 10; /* ให้อยู่เหนือช่อง แต่ต่ำกว่าหมาก */
+    pointer-events: none; /* ไม่ให้รบกวนการคลิกช่อง */
+    border-radius: 5px;
+}
+
+.ladder-path {
+    background: linear-gradient(to right, #B8860B, #FFD700); /* สีทอง */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    /* สร้างลายขั้นบันไดปลอม */
+    background-image: repeating-linear-gradient(90deg, 
+        #FFD700, 
+        #FFD700 10px, 
+        #B8860B 10px, 
+        #B8860B 15px);
+}
+
+.snake-path {
+    background: #4CAF50; /* สีเขียว */
+    border: 2px solid #388E3C;
+    /* ลายงู */
+    background-image: 
+        repeating-linear-gradient(
+            -45deg, 
+            #388E3C 0, 
+            #388E3C 5px, 
+            #4CAF50 5px, 
+            #4CAF50 10px
+        );
+    height: 12px; /* งูหนากว่าบันไดนิดหน่อย */
+    border-radius: 6px;
+}
+
+
+/* --- 8. Player Tokens (อัญมณี) --- */
+.player-token {
+    width: 28px;
+    height: 42px;
+    position: absolute;
+    z-index: 50;
+    
+    /* 🚨 การจัดกึ่งกลางหมาก: top/left ชี้ไปที่กึ่งกลางของช่อง แล้วใช้ translate ชดเชย */
+    transform: translate(
+        calc(-50% + var(--player-offset-x, 0px)), 
+        calc(-50% + var(--player-offset-y, 0px) - 10px) 
+    );
+    
+    background: radial-gradient(circle at 30% 30%, white, currentColor);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 5px 5px rgba(0,0,0,0.4);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); 
+}
+/* ฐานทองรองหมาก */
+.player-token::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 2px; right: 2px;
+    height: 6px;
+    background: linear-gradient(to right, #B8860B, #FFD700, #B8860B);
+    border-radius: 50%;
+    z-index: -1;
+}
+
+.player-token.p1 { color: var(--p1-gem); }
+.player-token.p2 { color: var(--p2-gem); }
+.player-token.p3 { color: var(--p3-gem); }
+.player-token.p4 { color: var(--p4-gem); }
+
+.player-token.hopping { animation: hop 0.3s ease-in-out infinite alternate; }
+@keyframes hop { 
+    to { 
+        transform: translate(
+            calc(-50% + var(--player-offset-x, 0px)), 
+            calc(-50% + var(--player-offset-y, 0px) - 25px) 
+        ); 
+    } 
+}
+
+
+/* --- 9. Control Panel --- */
+.controls-panel {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 🚨 โค้ดที่เพิ่ม/แก้ไข: กำหนดขนาดพื้นฐานสำหรับ Dice 3D (Desktop) */
+
+.turn-label {
+    font-weight: 600;
+    color: var(--red-thai);
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+#dice-container {
+    perspective: 800px;
+    width: 80px; /* ขนาดลูกเต๋า (Desktop) */
+    height: 80px;
+    margin: 20px auto;
+}
+
+#dice {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.5s ease-out; /* สำหรับการหมุน */
+}
+
+.face {
+    position: absolute;
+    width: 80px; /* ต้องตรงกับ #dice-container width */
+    height: 80px; /* ต้องตรงกับ #dice-container height */
+    line-height: 80px;
+    text-align: center;
+    font-size: 2.5rem;
+    color: white;
+    background: var(--red-thai);
+    border: 3px solid var(--gold);
+    border-radius: 8px;
+    font-family: 'Niramit', sans-serif;
+}
+
+/* จัดตำแหน่ง Face (อ้างอิงจากขนาด 80px/2 = 40px) */
+.front  { transform: rotateY(0deg) translateZ(40px); }
+.back   { transform: rotateY(180deg) translateZ(40px); }
+.top    { transform: rotateX(90deg) translateZ(40px); }
+.bottom { transform: rotateX(-90deg) translateZ(40px); }
+.left   { transform: rotateY(-90deg) translateZ(40px); }
+.right  { transform: rotateY(90deg) translateZ(40px); }
+
+
+/* --- 13. Media Queries (สำหรับมือถือ/แท็บเล็ต) --- */
+@media screen and (max-width: 1200px) {
+    /* 🚨 ปรับขนาดกระดานและช่องให้เล็กลง */
+    :root {
+        --cell-size: 55px; /* ลดขนาดช่องเป็น 55px */
+        --board-width: 550px; /* 10 * 55px */
+        --board-height: 330px; /* 6 * 55px */
+    }
+
+    .game-container { padding: 10px; }
+    h1 { font-size: 2rem; }
+
+    .board-layout {
+        flex-direction: column; 
+        align-items: center;
+        gap: 20px;
+    }
+
+    .board-frame { padding: 10px; max-width: 95vw; }
+    
+    #game-board {
+        width: var(--board-width);
+        height: var(--board-height);
+    }
+    
+    .cell-info { font-size: 1.2rem; }
+    .special-label { font-size: 0.6rem; padding: 1px 4px; }
+
+    /* ปรับขนาด Control Panel ให้เต็มความกว้าง */
+    .controls-panel { width: 95%; max-width: 550px; }
+    
+    /* 🚨 โค้ดที่แก้ไข: ปรับขนาดลูกเต๋าเป็น 60px */
+    #dice-container { width: 60px; height: 60px; }
+    .face { 
+        width: 60px; height: 60px; 
+        line-height: 60px; /* 🚨 เพิ่ม: จัดข้อความกลาง */
+        font-size: 1.8rem;
+        /* ค่า translateZ ต้องเป็น 30px (ครึ่งหนึ่งของ 60px) */
+    }
+    .front  { transform: rotateY(0deg) translateZ(30px); }
+    .back   { transform: rotateY(180deg) translateZ(30px); }
+    .top    { transform: rotateX(90deg) translateZ(30px); }
+    .bottom { transform: rotateX(-90deg) translateZ(30px); }
+    .left   { transform: rotateY(-90deg) translateZ(30px); }
+    .right  { transform: rotateY(90deg) translateZ(30px); }
+
+    /* ปรับขนาดหมาก */
+    .player-token {
+        width: 20px;
+        height: 30px;
+    }
+
+    /* 🚨 CSS สำหรับ Paths บนมือถือ (ปรับขนาดตาม) */
+    .path {
+        height: 8px; 
+    }
+    .ladder-path {
+        background-image: repeating-linear-gradient(90deg, 
+            #FFD700, 
+            #FFD700 8px, 
+            #B8860B 8px, 
+            #B8860B 12px);
+    }
+    .snake-path {
+        height: 10px; 
+        background-image: 
+        repeating-linear-gradient(
+            -45deg, 
+            #388E3C 0, 
+            #388E3C 4px, 
+            #4CAF50 4px, 
+            #4CAF50 8px
+        );
+    }
+}
+
+
+/* --- 10-12 (ส่วนอื่นๆ ของ Modal, Button และ Hidden) --- */
+.thai-btn {
+    background: var(--red-thai);
+    color: var(--gold-light);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-size: 1.2rem;
+    font-family: 'Niramit', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(128, 0, 0, 0.3);
+    transition: all 0.2s;
+    width: 100%;
+}
+.thai-btn:hover { background: #a00000; transform: translateY(-2px); }
+.thai-btn:active { transform: translateY(1px); }
+.thai-btn.secondary { background: var(--wood); margin-top: 10px; }
+
+.message-box {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--cream);
+    border: 1px dashed var(--gold);
+    border-radius: 8px;
+    text-align: center;
+    color: var(--red-thai);
+    font-weight: bold;
+}
+
+.modal {
+    display: none; position: fixed; z-index: 2000;
+    left: 0; top: 0; width: 100%; height: 100%;
+    background-color: rgba(62, 39, 35, 0.6);
+    backdrop-filter: blur(5px);
+    justify-content: center; align-items: center;
+}
+.modal-content {
+    background: #fff;
+    width: 90%; max-width: 500px;
+    text-align: center;
+    border: 4px solid var(--gold);
+    padding: 0;
+    overflow: hidden;
+}
+.modal-header {
+    background: var(--gold);
+    padding: 15px;
+    color: var(--wood);
+}
+.modal-header h3 { margin: 0; font-family: 'Niramit', sans-serif; }
+
+h3.easy-mode { color: #00BFFF; background: #E0F7FA; padding: 10px; }
+h3.medium-mode { color: #E65100; background: #FFF3E0; padding: 10px; }
+h3.hard-mode { color: #B71C1C; background: #FFEBEE; padding: 10px; }
+
+#quiz-question { font-size: 1.2rem; margin: 25px; color: #333; line-height: 1.6; }
+
+.quiz-options { padding: 0 25px 25px; display: flex; flex-direction: column; gap: 10px; }
+.quiz-options button {
+    background: #f9f9f9; border: 1px solid #ddd;
+    padding: 15px; border-radius: 10px;
+    text-align: left; font-size: 1rem;
+    cursor: pointer; transition: 0.2s;
+}
+.quiz-options button:hover { background: var(--gold-light); border-color: var(--gold); }
+.quiz-options button.correct-answer { background: #dcedc8; border-color: #2E7D32; color: #1B5E20; }
+.quiz-options button.wrong-answer { background: #ffcdd2; border-color: #C62828; color: #B71C1C; }
+
+.result-box {
+    margin: 0 25px 20px; padding: 10px;
+    border-radius: 8px; font-weight: bold;
+}
+
+.hidden { display: none !important; }
